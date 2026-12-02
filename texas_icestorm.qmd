@@ -76,6 +76,7 @@ if(all(st_bbox(houston_pre_storm) == st_bbox(houston_post_storm))){
 ```{r}
 houston_diff <- rast(houston_pre_storm) - rast(houston_post_storm)
 ```
+
 ### Create blackout mask matrix
 ```{r}
 blackout_mask <- classify(houston_diff, matrix(
@@ -97,7 +98,7 @@ blackout_vectorised <- st_as_stars(blackout_mask) |>
     st_as_sf() |> 
     st_make_valid()
 blackout_houston <- st_crop(blackout_vectorised, houston_bbox) |> 
-    st_transform(crs = 'EPSG:3038')
+    st_transform(crs = 'EPSG:3083')
 ```
 ### Crop pre- and post-storm tiles to Houston bounding box
 ```{r}
@@ -126,16 +127,16 @@ These two maps show that there was overall less night-time light on 16 February 
 ## Isolate highways and homes
 ### Create 200m buffer around the highways
 ```{r}
-highways <- st_transform(highways, crs = 'EPSG:3038')
+highways <- st_transform(highways, crs = 'EPSG:3083')
 highway_buffer <- highways |>
 st_union() |>
 st_buffer(dist = 200)
 ```
 ### Match CRSs, filter to only home that experienced a blackout on 16 February 2021
 ```{r}
-blackout_houston <- st_transform(blackout_houston, crs = 'EPSG:3038')
+blackout_houston <- st_transform(blackout_houston, crs = 'EPSG:3083')
 blackout_final <- st_difference(blackout_houston, highway_buffer)
-blackout_houses <- st_transform(houses, crs = 'EPSG:3038') |>
+blackout_houses <- st_transform(houses, crs = 'EPSG:3083') |>
     st_filter(blackout_final)
 n_blackout_houses <- nrow(blackout_houses) #  houses
 ```
@@ -149,4 +150,7 @@ tm_basemap("OpenStreetMap.HOT") +
   tm_compass(position = c("top", "right")) +
   tm_title("Homes In Houston That Experienced Power Outages, February 2021")
 ```
-Completed map showing the areas (as homes) that experienced a blackout or power outage in February 2021. Total homes experiencing blackout: 161982
+Completed map showing the areas (as homes) that experienced a blackout or power outage in February 2021. Total homes experiencing blackout: 157408
+
+# Revision Notes: 
+CRS corrected from EPSG:3038 to EPSG:3083. Corrected CRS produces total homes that experienced a blackout or power outage in February 2021 to be 157408. 
